@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<!-- saved from url=(0059)file:///C:/Users/gh3la/Downloads/extended_mystery_game.html -->
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الغموض الجماعية - من القاتل؟</title>
+    <link href="./لعبة الغموض الجماعية - من القاتل؟_files/css2" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --blood-red: #8B0000;
+            --gold: #D4AF37;
+            --dark: #0a0a0a;
+            --paper: #F5E6D3;
+            --shadow: rgba(139, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #1a0000 0%, #0a0a0a 100%);
+            color: var(--paper);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(139,0,0,0.03) 2px, rgba(139,0,0,0.03) 4px),
+                radial-gradient(circle at 20% 80%, rgba(212,175,55,0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139,0,0,0.08) 0%, transparent 50%);
+            pointer-events: none;
+            animation: subtle-pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes subtle-pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.7; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+            border-bottom: 3px solid var(--gold);
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 900;
+            color: var(--gold);
+            text-shadow: 
+                3px 3px 0 var(--blood-red),
+                6px 6px 20px rgba(139,0,0,0.8);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            animation: title-flicker 3s ease-in-out infinite;
+        }
+
+        @keyframes title-flicker {
+            0%, 100% { opacity: 1; text-shadow: 3px 3px 0 var(--blood-red), 6px 6px 20px rgba(139,0,0,0.8); }
+            50% { opacity: 0.95; text-shadow: 3px 3px 0 var(--blood-red), 6px 6px 30px rgba(139,0,0,1); }
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: var(--paper);
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .game-section {
+            background: rgba(15, 15, 15, 0.95);
+            border: 2px solid var(--blood-red);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 
+                0 10px 40px rgba(139,0,0,0.4),
+                inset 0 1px 0 rgba(212,175,55,0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .game-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 15px 50px rgba(139,0,0,0.6),
+                inset 0 1px 0 rgba(212,175,55,0.2);
+        }
+
+        .game-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .game-section:hover::before {
+            left: 100%;
+        }
+
+        .section-title {
+            font-family: 'Crimson Pro', serif;
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            color: var(--gold);
+            margin-bottom: 20px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title::before {
+            content: '🔍';
+            font-size: 1.2em;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .character-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .character-card {
+            background: linear-gradient(135deg, rgba(139,0,0,0.2) 0%, rgba(20,20,20,0.9) 100%);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212,175,55,0.15) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .character-card:hover::after {
+            opacity: 1;
+        }
+
+        .character-card:hover {
+            transform: scale(1.05) rotate(-1deg);
+            border-color: var(--blood-red);
+            box-shadow: 0 15px 40px rgba(139,0,0,0.6);
+        }
+
+        .character-card.selected {
+            background: linear-gradient(135deg, rgba(139,0,0,0.5) 0%, rgba(212,175,55,0.3) 100%);
+            border-color: var(--gold);
+            transform: scale(1.08);
+            box-shadow: 
+                0 0 30px rgba(212,175,55,0.8),
+                inset 0 0 20px rgba(139,0,0,0.4);
+        }
+
+        .character-card.eliminated {
+            opacity: 0.3;
+            filter: grayscale(100%);
+            pointer-events: none;
+        }
+
+        .character-emoji {
+            font-size: 3rem;
+            display: block;
+            text-align: center;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.5));
+            transition: transform 0.3s ease;
+        }
+
+        .character-card:hover .character-emoji {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .character-name {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 10px;
+            font-family: 'Crimson Pro', serif;
+        }
+
+        .character-role {
+            font-size: 0.95rem;
+            color: var(--paper);
+            text-align: center;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        .character-details {
+            background: rgba(212,175,55,0.05);
+            border-right: 3px solid var(--gold);
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .clue-box {
+            background: rgba(212,175,55,0.1);
+            border-right: 4px solid var(--gold);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .clue-box:hover {
+            background: rgba(212,175,55,0.2);
+            transform: translateX(-5px);
+        }
+
+        .clue-box::before {
+            content: '🔎';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            opacity: 0.3;
+        }
+
+        .clue-box.revealed {
+            background: rgba(139,0,0,0.2);
+            border-right-color: var(--blood-red);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--blood-red) 0%, #5a0000 100%);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-family: 'Crimson Pro', serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 30px rgba(139,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            margin: 10px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(212,175,55,0.4);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(139,0,0,0.8);
+            border-color: var(--paper);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #result {
+            padding: 30px;
+            margin-top: 30px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            line-height: 2;
+            text-align: center;
+            font-weight: 700;
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #result.correct {
+            background: linear-gradient(135deg, rgba(212,175,55,0.3) 0%, rgba(139,0,0,0.3) 100%);
+            border: 3px solid var(--gold);
+            box-shadow: 
+                0 0 40px rgba(212,175,55,0.6),
+                inset 0 0 30px rgba(212,175,55,0.2);
+        }
+
+        #result.wrong {
+            background: linear-gradient(135deg, rgba(139,0,0,0.4) 0%, rgba(20,20,20,0.9) 100%);
+            border: 3px solid var(--blood-red);
+            box-shadow: 0 0 40px rgba(139,0,0,0.6);
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 3rem;
+            color: var(--gold);
+            font-weight: 900;
+            font-family: 'Crimson Pro', serif;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(212,175,55,0.8);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .timer.urgent {
+            color: var(--blood-red);
+            animation: urgent-pulse 0.5s ease-in-out infinite;
+        }
+
+        @keyframes urgent-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .instructions {
+            background: rgba(212,175,55,0.05);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(212,175,55,0.3);
+        }
+
+        .instructions ol {
+            padding-right: 20px;
+            line-height: 2;
+        }
+
+        .instructions li {
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .vote-section {
+            display: none;
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .story-text {
+            font-size: 1.15rem;
+            line-height: 2;
+            color: var(--paper);
+            margin: 20px 0;
+            font-family: 'Crimson Pro', serif;
+        }
+
+        .dramatic-reveal {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--gold);
+            text-align: center;
+            margin: 30px 0;
+            animation: dramaticEntry 1s ease;
+            text-shadow: 0 0 30px rgba(212,175,55,1);
+        }
+
+        @keyframes dramaticEntry {
+            0% { opacity: 0; transform: scale(0.5) rotate(-10deg); }
+            50% { transform: scale(1.1) rotate(2deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        .progress-bar {
+            background: rgba(139,0,0,0.3);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 1px solid var(--gold);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--gold), var(--blood-red));
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        .phase-indicator {
+            text-align: center;
+            font-size: 1.3rem;
+            color: var(--gold);
+            margin: 20px 0;
+            font-weight: 900;
+        }
+
+        .interrogation-question {
+            background: rgba(139,0,0,0.2);
+            border: 2px solid var(--gold);
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .answer-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .answer-btn {
+            background: rgba(20,20,20,0.8);
+            border: 2px solid var(--gold);
+            color: var(--paper);
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .answer-btn:hover {
+            background: rgba(212,175,55,0.2);
+            transform: scale(1.05);
+            border-color: var(--blood-red);
+        }
+
+        .answer-btn.correct-answer {
+            background: rgba(212,175,55,0.3);
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(212,175,55,0.6);
+        }
+
+        .answer-btn.wrong-answer {
+            background: rgba(139,0,0,0.3);
+            border-color: var(--blood-red);
+        }
+
+        .notebook {
+            background: rgba(212,175,55,0.05);
+            border: 2px dashed var(--gold);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            min-height: 150px;
+        }
+
+        .notebook h3 {
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .note-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(0,0,0,0.3);
+            border-right: 3px solid var(--blood-red);
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            .character-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            .answer-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏰 من القاتل؟ 🔪</h1>
+            <p class="subtitle">لعبة الغموض الجماعية - قصر الظلال</p>
+        </header>
+
+        <!-- Progress Bar -->
+        <div id="progressSection" class="hidden">
+            <div class="phase-indicator" id="phaseIndicator">المرحلة 1 من 5</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Game Start -->
+        <div id="gameStart" class="game-section">
+            <h2 class="section-title">⚡ القصة</h2>
+            <div class="story-text">
+                <p style="margin-bottom: 20px;">
+                    في ليلة عاصفة من شهر فبراير، وُجد رجل الأعمال الثري السيد <strong style="color: var(--blood-red);">فهد العبدالله</strong> ميتاً في مكتبه الفخم داخل قصره المهيب...
+                </p>
+                <p style="margin-bottom: 20px;">
+                    الساعة كانت تشير إلى <strong style="color: var(--gold);">11:17 مساءً</strong> عندما اكتُشفت الجثة
+                </p>
+                <p style="margin-bottom: 20px;">
+                    الكهرباء انقطعت بشكل غامض لمدة <strong style="color: var(--blood-red);">10 دقائق</strong> قبل اكتشاف الجريمة...
+                </p>
+                <p style="margin-bottom: 20px;">
+                    لا توجد آثار عنف أو كسر... الباب كان مقفلاً من الداخل...
+                </p>
+                <p style="color: var(--gold); font-size: 1.3rem; font-weight: 900; text-align: center; margin-top: 30px;">
+                    5 مشتبه بهم... واحد منهم القاتل! 💀<br>
+                    هل تستطيعون كشف الحقيقة؟
+                </p>
+            </div>
+
+            <div class="instructions">
+                <h3 style="color: var(--gold); margin-bottom: 15px;">📜 طريقة اللعب (5 مراحل):</h3>
+                <ol>
+                    <li>🎭 <strong>المرحلة 1:</strong> تعرّف على المشتبه بهم وخلفياتهم</li>
+                    <li>🔍 <strong>المرحلة 2:</strong> اكتشف الأدلة المخفية (3 دقائق)</li>
+                    <li>🗣️ <strong>المرحلة 3:</strong> استجواب الشخصيات (أسئلة وأجوبة)</li>
+                    <li>💭 <strong>المرحلة 4:</strong> وقت المناقشة الجماعية (5 دقائق)</li>
+                    <li>🗳️ <strong>المرحلة 5:</strong> التصويت النهائي وكشف الحقيقة!</li>
+                </ol>
+                <p style="margin-top: 20px; color: var(--gold); text-align: center;">
+                    ⏱️ إجمالي وقت اللعبة: حوالي 15-20 دقيقة
+                </p>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn" onclick="startPhase1()">
+                    <span>🎮 ابدأ المرحلة الأولى</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Phase 1: Characters -->
+        <div id="phase1" class="game-section hidden">
+            <h2 class="section-title">👥 المرحلة 1: تعرّف على المشتبه بهم</h2>
+            
+            <div class="character-grid">
+                <div class="character-card">
+                    <span class="character-emoji">👗</span>
+                    <div class="character-name">نورة - الزوجة</div>
+                    <div class="character-role">زوجة فهد منذ 15 سنة. أنيقة وهادئة.</div>
+                    <div class="character-details">
+                        <strong>🎯 الدافع:</strong> كانت تشك بخيانة زوجها مع سكرتيرته<br>
+                        <strong>📍 المكان:</strong> في غرفتها تقرأ كتاباً<br>
+                        <strong>🕐 التوقيت:</strong> لم تغادر غرفتها طوال المساء<br>
+                        <strong>💰 الميراث:</strong> ستحصل على 50% من الثروة
+                    </div>
+                </div>
+
+                <div class="character-card">
+                    <span class="character-emoji">💰</span>
+                    <div class="character-name">خالد - الابن</div>
+                    <div class="character-role">الابن الوحيد، 28 سنة، مديون.</div>
+                    <div class="character-details">
+                        <strong>🎯 الدافع:</strong> ديون ضخمة ومشاكل مالية كبيرة<br>
+                        <strong>📍 المكان:</strong> في غرفته يمزق صور العائلة<br>
+                        <strong>🕐 التوقيت:</strong> يدّعي أنه كان نائماً<br>
+                        <strong>💰 الميراث:</strong> سيحصل على 25% من الثروة
+                    </div>
+                </div>
+
+                <div class="character-card">
+                    <span class="character-emoji">📷</span>
+                    <div class="character-name">سارة - الابنة</div>
+                    <div class="character-role">الابنة الصغرى، 24 سنة، مصورة.</div>
+                    <div class="character-details">
+                        <strong>🎯 الدافع:</strong> تعلم أسراراً مظلمة عن والدها<br>
+                        <strong>📍 المكان:</strong> تصور أرجاء المنزل بكاميرتها<br>
+                        <strong>🕐 التوقيت:</strong> كانت في الحديقة تصور القمر<br>
+                        <strong>💰 الميراث:</strong> ستحصل على 15% من الثروة
+                    </div>
+                </div>
+
+                <div class="character-card">
+                    <span class="character-emoji">💼</span>
+                    <div class="character-name">عبدالله - الشريك</div>
+                    <div class="character-role">شريك العمل منذ 10 سنوات.</div>
+                    <div class="character-details">
+                        <strong>🎯 الدافع:</strong> فهد اكتشف اختلاسات مالية<br>
+                        <strong>📍 المكان:</strong> في الحديقة يدفن شيئاً ما<br>
+                        <strong>🕐 التوقيت:</strong> وصل الساعة 10:30 مساءً<br>
+                        <strong>💰 الخسارة:</strong> سيخسر كل شيء إذا افتضح أمره
+                    </div>
+                </div>
+
+                <div class="character-card">
+                    <span class="character-emoji">👵</span>
+                    <div class="character-name">أم سعد - الخادمة</div>
+                    <div class="character-role">خادمة مخلصة منذ 20 سنة.</div>
+                    <div class="character-details">
+                        <strong>🎯 الدافع:</strong> فهد هددها بالطرد بدون تعويض<br>
+                        <strong>📍 المكان:</strong> في غرفة التخزين تفحص الكهرباء<br>
+                        <strong>🕐 التوقيت:</strong> كانت آخر من رآه حياً<br>
+                        <strong>💰 الوصية:</strong> فهد ألغى وصيته لها مؤخراً
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="startPhase2()">
+                    <span>🔍 انتقل للمرحلة الثانية: الأدلة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Phase 2: Clues with Timer -->
+        <div id="phase2" class="game-section hidden">
+            <h2 class="section-title">🔍 المرحلة 2: اكتشف الأدلة</h2>
+            
+            <div class="timer" id="cluesTimer">3:00</div>
+            <p style="text-align: center; font-size: 1.2rem; color: var(--gold); margin-bottom: 30px;">
+                اضغط على كل دليل لقراءته بعناية!
+            </p>
+
+            <div class="notebook">
+                <h3>📓 دفتر الملاحظات</h3>
+                <div id="notebookContent">
+                    <p style="opacity: 0.5; font-style: italic;">سجّل ملاحظاتك هنا أثناء فحص الأدلة...</p>
+                </div>
+            </div>
+
+            <div id="cluesContainer">
+                <div class="clue-box" onclick="revealClue(1)">
+                    <strong style="color: var(--gold);">🕐 الدليل 1: جدول التوقيت</strong>
+                    <div id="clue1" class="hidden" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(212,175,55,0.3);">
+                        • الكهرباء انقطعت الساعة <strong style="color: var(--blood-red);">11:05</strong><br>
+                        • عادت الكهرباء الساعة <strong style="color: var(--gold);">11:15</strong><br>
+                        • اكتُشفت الجثة الساعة <strong style="color: var(--blood-red);">11:17</strong><br>
+                        • الساعة في المكتب توقفت عند <strong>11:12</strong>
+                    </div>
+                </div>
+
+                <div class="clue-box" onclick="revealClue(2)">
+                    <strong style="color: var(--gold);">🌳 الدليل 2: الحديقة الخلفية</strong>
+                    <div id="clue2" class="hidden" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(212,175,55,0.3);">
+                        • تربة محفورة حديثاً تحت الشجرة الكبيرة<br>
+                        • وُجد <strong style="color: var(--blood-red);">مسدس مدفون</strong> في نفس المكان<br>
+                        • المسدس نظيف تماماً - لم يُستخدم مؤخراً<br>
+                        • آثار أحذية رجالية حجم 43 بجانب الحفرة
+                    </div>
+                </div>
+
+                <div class="clue-box" onclick="revealClue(3)">
+                    <strong style="color: var(--gold);">📹 الدليل 3: الكاميرا المخفية</strong>
+                    <div id="clue3" class="hidden" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(212,175,55,0.3);">
+                        • كاميرا أمنية قديمة مخفية في الممر<br>
+                        • سجلت شخصاً يرتدي <strong style="color: var(--blood-red);">معطفاً طويلاً أسود</strong><br>
+                        • الشخص دخل المكتب الساعة 11:08<br>
+                        • الصورة ضبابية - لا يمكن تحديد الوجه بوضوح
+                    </div>
+                </div>
+
+                <div class="clue-box" onclick="revealClue(4)">
+                    <strong style="color: var(--gold);">☕ الدليل 4: المكتب</strong>
+                    <div id="clue4" class="hidden" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(212,175,55,0.3);">
+                        • فنجان قهوة نصف ممتلئ - لا آثار سم<br>
+                        • أوراق مبعثرة على المكتب<br>
+                        • خدش صغير على إطار النافذة - حديث<br>
+                        • درج المكتب مفتوح - مفاتيح السيارة موجودة
+                    </div>
+                </div>
+
+                <div class="clue-box" onclick="revealClue(5)">
+                    <strong style="color: var(--gold);">✉️ الدليل 5: الرسالة الممزقة</strong>
+                    <div id="clue5" class="hidden" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(212,175,55,0.3);">
+                        • رسالة ممزقة في سلة مهملات غرفة الزوجة<br>
+                        • مكتوب فيها بخط يد نسائي: <strong style="color: var(--blood-red);">"لن أسامحك أبداً على ما فعلت..."</strong><br>
+                        • الحبر حديث - كُتبت في نفس اليوم<br>
+                        • الورقة من دفتر مذكرات فاخر
+                    </div>
+                </div>
+
+                <div class="clue-box" onclick="revealClue(6)">
+                    <strong style="color: var(--gold);">⚡ الدليل 6: لوحة الكهرباء</strong>
+                    <div id="clue6" class="hidden" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(212,175,55,0.3);">
+                        • جميع المفاتيح في وضع "إيقاف"<br>
+                        • <strong style="color: var(--blood-red);">قفازات تنظيف</strong> موضوعة بجانب اللوحة<br>
+                        • مصباح يدوي على الأرض - لا زال مضاءً<br>
+                        • آثار أصابع على المفاتيح - تم مسحها جزئياً
+                    </div>
+                </div>
+
+                <div class="clue-box" onclick="revealClue(7)">
+                    <strong style="color: var(--gold);">📱 الدليل 7: الهاتف</strong>
+                    <div id="clue7" class="hidden" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(212,175,55,0.3);">
+                        • هاتف فهد على مكتبه - مقفل<br>
+                        • آخر مكالمة كانت الساعة <strong>10:50</strong> مع رقم غير معروف<br>
+                        • رسالة غير مقروءة وصلت الساعة <strong>11:00</strong><br>
+                        • 5 مكالمات فائتة من "خالد" بين 10:30 و 11:00
+                    </div>
+                </div>
+
+                <div class="clue-box" onclick="revealClue(8)">
+                    <strong style="color: var(--gold);">👔 الدليل 8: الملابس</strong>
+                    <div id="clue8" class="hidden" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(212,175,55,0.3);">
+                        • معطف أسود طويل موجود في خزانة الزوجة<br>
+                        • آثار طين على أطراف المعطف<br>
+                        • المعطف يبدو حديث الاستخدام<br>
+                        • قفازات حريرية سوداء في جيب المعطف
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" id="phase2Btn" onclick="startPhase3()" disabled="">
+                    <span>🗣️ انتقل لمرحلة الاستجواب</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Phase 3: Interrogation -->
+        <div id="phase3" class="game-section hidden">
+            <h2 class="section-title">🗣️ المرحلة 3: الاستجواب</h2>
+            <p style="text-align: center; margin-bottom: 30px; font-size: 1.2rem;">
+                اختر الإجابة الصحيحة لكل سؤال بناءً على الأدلة
+            </p>
+
+            <div id="interrogationContainer">
+                <!-- Questions will be added dynamically -->
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" id="phase3Btn" onclick="startPhase4()" disabled="">
+                    <span>💭 انتقل لمرحلة المناقشة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Phase 4: Discussion Timer -->
+        <div id="phase4" class="game-section hidden">
+            <h2 class="section-title">💭 المرحلة 4: وقت المناقشة الجماعية</h2>
+            
+            <div class="timer" id="discussionTimer">5:00</div>
+            
+            <div style="background: rgba(212,175,55,0.1); padding: 25px; border-radius: 12px; margin: 20px 0;">
+                <h3 style="color: var(--gold); margin-bottom: 20px; text-align: center;">🤔 أسئلة للنقاش:</h3>
+                <ul style="line-height: 2; font-size: 1.1rem;">
+                    <li>من الذي له القدرة على إطفاء الكهرباء؟</li>
+                    <li>لماذا دُفن المسدس في الحديقة إذا لم يُستخدم؟</li>
+                    <li>من كان يرتدي المعطف الأسود في الكاميرا؟</li>
+                    <li>لماذا الزوجة هادئة جداً ولا تبدو متأثرة؟</li>
+                    <li>ما علاقة الرسالة الممزقة بالجريمة؟</li>
+                    <li>من الذي كان آخر شخص رأى فهد حياً؟</li>
+                </ul>
+            </div>
+
+            <div class="notebook">
+                <h3>📝 استنتاجاتكم:</h3>
+                <p style="opacity: 0.7; margin-top: 10px; line-height: 1.8;">
+                    راجعوا الأدلة معاً، اربطوا النقاط، وحاولوا فهم تسلسل الأحداث...
+                </p>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="startPhase5()">
+                    <span>🗳️ انتقل للتصويت النهائي</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Phase 5: Final Vote -->
+        <div id="phase5" class="game-section hidden">
+            <h2 class="section-title">🗳️ المرحلة 5: التصويت النهائي</h2>
+            <p style="text-align: center; font-size: 1.3rem; margin-bottom: 30px; color: var(--gold);">
+                اختاروا من تعتقدون أنه القاتل!
+            </p>
+            
+            <div class="character-grid" id="voteGrid">
+                <div class="character-card" onclick="vote(&#39;wife&#39;)">
+                    <span class="character-emoji">👗</span>
+                    <div class="character-name">نورة - الزوجة</div>
+                </div>
+
+                <div class="character-card" onclick="vote(&#39;son&#39;)">
+                    <span class="character-emoji">💰</span>
+                    <div class="character-name">خالد - الابن</div>
+                </div>
+
+                <div class="character-card" onclick="vote(&#39;daughter&#39;)">
+                    <span class="character-emoji">📷</span>
+                    <div class="character-name">سارة - الابنة</div>
+                </div>
+
+                <div class="character-card" onclick="vote(&#39;partner&#39;)">
+                    <span class="character-emoji">💼</span>
+                    <div class="character-name">عبدالله - الشريك</div>
+                </div>
+
+                <div class="character-card" onclick="vote(&#39;maid&#39;)">
+                    <span class="character-emoji">👵</span>
+                    <div class="character-name">أم سعد - الخادمة</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div id="result"></div>
+    </div>
+
+    <script>
+        let cluesTimer = 180;
+        let discussionTimer = 300;
+        let timerInterval;
+        let revealedClues = 0;
+        let currentPhase = 0;
+        let correctAnswers = 0;
+        const totalQuestions = 5;
+
+        const interrogationQuestions = [
+            {
+                question: "من الذي كان في الحديقة وقت الجريمة؟",
+                options: ["الزوجة", "الابن", "الشريك", "الخادمة"],
+                correct: 2,
+                explanation: "الشريك عبدالله كان في الحديقة يدفن المسدس"
+            },
+            {
+                question: "متى انقطعت الكهرباء؟",
+                options: ["10:50", "11:00", "11:05", "11:15"],
+                correct: 2,
+                explanation: "الكهرباء انقطعت الساعة 11:05 وعادت 11:15"
+            },
+            {
+                question: "أين وُجدت قفازات التنظيف؟",
+                options: ["في المكتب", "في الحديقة", "عند لوحة الكهرباء", "في غرفة الزوجة"],
+                correct: 2,
+                explanation: "القفازات كانت بجانب لوحة الكهرباء"
+            },
+            {
+                question: "ماذا كان لون المعطف في الكاميرا؟",
+                options: ["أزرق", "رمادي", "أسود", "بني"],
+                correct: 2,
+                explanation: "المعطف كان أسود طويل - ووُجد معطف مشابه في خزانة الزوجة"
+            },
+            {
+                question: "من الذي لم يبدِ أي انفعال أو صدمة؟",
+                options: ["الابن", "الزوجة", "الابنة", "الشريك"],
+                correct: 1,
+                explanation: "الزوجة نورة كانت هادئة بشكل غير طبيعي - علامة مهمة!"
+            }
+        ];
+
+        function updateProgress(phase) {
+            currentPhase = phase;
+            document.getElementById('progressSection').classList.remove('hidden');
+            document.getElementById('phaseIndicator').textContent = `المرحلة ${phase} من 5`;
+            document.getElementById('progressFill').style.width = `${(phase / 5) * 100}%`;
+        }
+
+        function startPhase1() {
+            document.getElementById('gameStart').classList.add('hidden');
+            document.getElementById('phase1').classList.remove('hidden');
+            updateProgress(1);
+        }
+
+        function startPhase2() {
+            document.getElementById('phase1').classList.add('hidden');
+            document.getElementById('phase2').classList.remove('hidden');
+            updateProgress(2);
+            startCluesTimer();
+        }
+
+        function startCluesTimer() {
+            timerInterval = setInterval(() => {
+                cluesTimer--;
+                
+                const minutes = Math.floor(cluesTimer / 60);
+                const seconds = cluesTimer % 60;
+                const timerElement = document.getElementById('cluesTimer');
+                timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (cluesTimer <= 30) {
+                    timerElement.classList.add('urgent');
+                }
+                
+                if (cluesTimer <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('phase2Btn').disabled = false;
+                }
+            }, 1000);
+        }
+
+        function revealClue(clueNum) {
+            const clueElement = document.getElementById(`clue${clueNum}`);
+            const clueBox = clueElement.parentElement;
+            
+            if (clueElement.classList.contains('hidden')) {
+                clueElement.classList.remove('hidden');
+                clueBox.classList.add('revealed');
+                revealedClues++;
+                
+                // Add to notebook
+                const notebook = document.getElementById('notebookContent');
+                const noteText = clueElement.textContent.trim();
+                if (revealedClues === 1) {
+                    notebook.innerHTML = '';
+                }
+                notebook.innerHTML += `<div class="note-item">✓ الدليل ${clueNum}: تم الفحص</div>`;
+                
+                if (revealedClues >= 6) {
+                    document.getElementById('phase2Btn').disabled = false;
+                }
+            }
+        }
+
+        function startPhase3() {
+            clearInterval(timerInterval);
+            document.getElementById('phase2').classList.add('hidden');
+            document.getElementById('phase3').classList.remove('hidden');
+            updateProgress(3);
+            loadInterrogationQuestions();
+        }
+
+        function loadInterrogationQuestions() {
+            const container = document.getElementById('interrogationContainer');
+            
+            interrogationQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'interrogation-question';
+                questionDiv.id = `question${index}`;
+                
+                questionDiv.innerHTML = `
+                    <div style="font-size: 1.3rem; margin-bottom: 20px; color: var(--gold);">
+                        السؤال ${index + 1}: ${q.question}
+                    </div>
+                    <div class="answer-options" id="options${index}">
+                        ${q.options.map((opt, i) => `
+                            <div class="answer-btn" onclick="selectAnswer(${index}, ${i})">
+                                ${opt}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="explanation${index}" class="hidden" style="margin-top: 15px; padding: 15px; background: rgba(212,175,55,0.1); border-radius: 8px;">
+                        ${q.explanation}
+                    </div>
+                `;
+                
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function selectAnswer(questionIndex, answerIndex) {
+            const question = interrogationQuestions[questionIndex];
+            const options = document.getElementById(`options${questionIndex}`).children;
+            const explanation = document.getElementById(`explanation${questionIndex}`);
+            
+            // Disable all options
+            Array.from(options).forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (answerIndex === question.correct) {
+                options[answerIndex].classList.add('correct-answer');
+                correctAnswers++;
+            } else {
+                options[answerIndex].classList.add('wrong-answer');
+                options[question.correct].classList.add('correct-answer');
+            }
+            
+            explanation.classList.remove('hidden');
+            
+            // Check if all questions answered
+            setTimeout(() => {
+                if (document.querySelectorAll('.correct-answer').length === totalQuestions) {
+                    document.getElementById('phase3Btn').disabled = false;
+                }
+            }, 500);
+        }
+
+        function startPhase4() {
+            document.getElementById('phase3').classList.add('hidden');
+            document.getElementById('phase4').classList.remove('hidden');
+            updateProgress(4);
+            startDiscussionTimer();
+        }
+
+        function startDiscussionTimer() {
+            timerInterval = setInterval(() => {
+                discussionTimer--;
+                
+                const minutes = Math.floor(discussionTimer / 60);
+                const seconds = discussionTimer % 60;
+                const timerElement = document.getElementById('discussionTimer');
+                timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (discussionTimer <= 60) {
+                    timerElement.classList.add('urgent');
+                }
+                
+                if (discussionTimer <= 0) {
+                    clearInterval(timerInterval);
+                    startPhase5();
+                }
+            }, 1000);
+        }
+
+        function startPhase5() {
+            clearInterval(timerInterval);
+            document.getElementById('phase4').classList.add('hidden');
+            document.getElementById('phase5').classList.remove('hidden');
+            updateProgress(5);
+        }
+
+        function vote(character) {
+            // Remove selection from all cards
+            document.querySelectorAll('#voteGrid .character-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selection to clicked card
+            event.currentTarget.classList.add('selected');
+            
+            // Show result after 1.5 seconds
+            setTimeout(() => revealTruth(character), 1500);
+        }
+
+        function revealTruth(guess) {
+            const resultDiv = document.getElementById('result');
+            const correctAnswer = 'wife';
+            
+            if (guess === correctAnswer) {
+                resultDiv.className = 'correct';
+                resultDiv.innerHTML = `
+                    <div class="dramatic-reveal">🎉 مبروك! كشفتم الحقيقة! 🎉</div>
+                    <p style="margin: 20px 0; font-size: 1.5rem; line-height: 2;">
+                        <strong style="color: var(--gold);">نورة - الزوجة</strong> هي القاتلة! 💀
+                    </p>
+                    <div style="text-align: right; line-height: 2.2; font-size: 1.15rem; max-width: 800px; margin: 0 auto;">
+                        <p style="color: var(--gold); font-size: 1.3rem; margin-bottom: 20px;">
+                            <strong>كيف فعلتها بعبقرية:</strong>
+                        </p>
+                        <p>✓ خططت منذ أشهر بصمت مطلق</p>
+                        <p>✓ زرعت الشك في الجميع بذكاء</p>
+                        <p>✓ حرّضت الابن ليبدو غاضباً ومديوناً</p>
+                        <p>✓ سرّبت أسرار العائلة للابنة لتبدو مشبوهة</p>
+                        <p>✓ ضغطت على الشريك ليدفن المسدس</p>
+                        <p>✓ أغلقت الكهرباء بنفسها (القفازات عند اللوحة!)</p>
+                        <p>✓ ارتدت المعطف الأسود (آثار الطين!)</p>
+                        <p>✓ مزقت رسالتها الخاصة لتبدو كضحية</p>
+                        <br>
+                        <p style="color: var(--gold); font-size: 1.4rem; font-weight: 900; text-align: center; margin: 30px 0;">
+                            كانت الأهدأ... لأنها الوحيدة التي لم تكن تمثّل! 🎭
+                        </p>
+                        <p style="text-align: center; font-size: 1.2rem;">
+                            الجميع كان متوتراً، خائفاً، غاضباً...<br>
+                            إلا هي. هادئة بشكل <strong style="color: var(--blood-red);">غير طبيعي</strong>.
+                        </p>
+                        <br>
+                        <p style="color: var(--gold); font-size: 1.3rem; text-align: center; margin: 20px 0;">
+                            <strong>الدليل الحاسم:</strong>
+                        </p>
+                        <p style="text-align: center;">
+                            الكاميرا الخفية سجلت كل شيء. 📹<br>
+                            عندما كبّروا الصورة... كانت <strong style="color: var(--blood-red); font-size: 1.3rem;">هي</strong>.
+                        </p>
+                        <br>
+                        <p style="text-align: center; font-style: italic; opacity: 0.8; font-size: 1.1rem; margin-top: 40px;">
+                            "الشيطان الحقيقي... هو من يبتسم بهدوء<br>
+                            بينما العالم يحترق من حوله." 🔥
+                        </p>
+                    </div>
+                    <div style="margin-top: 40px; padding: 20px; background: rgba(212,175,55,0.1); border-radius: 10px;">
+                        <p style="font-size: 1.2rem; color: var(--gold);">
+                            نتيجة الاستجواب: ${correctAnswers}/${totalQuestions} إجابات صحيحة
+                        </p>
+                    </div>
+                `;
+            } else {
+                const names = {
+                    son: 'خالد - الابن',
+                    daughter: 'سارة - الابنة',
+                    partner: 'عبدالله - الشريك',
+                    maid: 'أم سعد - الخادمة'
+                };
+                
+                resultDiv.className = 'wrong';
+                resultDiv.innerHTML = `
+                    <div class="dramatic-reveal">❌ للأسف... اخترتم الشخص الخطأ! ❌</div>
+                    <p style="margin: 20px 0; font-size: 1.3rem;">
+                        <strong>${names[guess]}</strong> بريء/بريئة!
+                    </p>
+                    <div style="margin: 30px 0; padding: 25px; background: rgba(139,0,0,0.3); border-radius: 12px;">
+                        <p style="font-size: 1.5rem; color: var(--gold); text-align: center;">
+                            القاتلة الحقيقية كانت:<br>
+                            <strong style="color: var(--blood-red); font-size: 1.8rem;">نورة - الزوجة</strong> 💀
+                        </p>
+                    </div>
+                    <div style="text-align: right; line-height: 2; font-size: 1.1rem;">
+                        <p>خططت بعبقرية وجعلت الجميع يبدون مشبوهين</p>
+                        <p>أغلقت الكهرباء، دفنت المسدس، زرعت الأدلة</p>
+                        <p>مزقت رسالتها الخاصة لتبدو كضحية</p>
+                        <p style="color: var(--gold); margin-top: 20px; font-weight: 900;">
+                            كانت الأهدأ لأنها لم تكن تمثّل!
+                        </p>
+                        <p style="margin-top: 20px;">
+                            الكاميرا الخفية كشفت الحقيقة... 📹
+                        </p>
+                    </div>
+                    <div style="margin-top: 30px; padding: 20px; background: rgba(212,175,55,0.1); border-radius: 10px;">
+                        <p style="font-size: 1.2rem; color: var(--gold);">
+                            نتيجة الاستجواب: ${correctAnswers}/${totalQuestions} إجابات صحيحة<br>
+                            حاولوا مرة أخرى! 🔍
+                        </p>
+                    </div>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+            document.getElementById('phase5').classList.add('hidden');
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+    </script>
+
+</body></html>
